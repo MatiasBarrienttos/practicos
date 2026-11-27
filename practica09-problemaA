@@ -1,0 +1,402 @@
+
+#include <iostream>
+#include <string>
+using namespace std;
+
+const int MAX = 20;
+
+int leerEntero(string mensaje, int minimo, int maximo);
+string leerTexto(string mensaje);
+int buscarExacto(string productos[], string marcas[], int n, string nombre, string marca);
+
+void registrarProductos(string productos[], string marcas[], int cantidades[], int &n);
+void mostrarProductos(string productos[], string marcas[], int cantidades[], int n);
+void buscarProductos(string productos[], string marcas[], int cantidades[], int n);
+void actualizarStock(string productos[], string marcas[], int cantidades[], int n);
+void registrarVenta(string productos[], string marcas[], int cantidades[], int n);
+void reponerStock(string productos[], string marcas[], int cantidades[], int n);
+string generarCodigo(string nombre);
+void mostrarStockBajo(string productos[], int cantidades[], int n);
+void buscarPorMarca(string productos[], string marcas[], int cantidades[], int n);
+void corregirNombre(string productos[], string marcas[], int n);
+void mostrarResumen(string productos[], int cantidades[], int n);
+void mostrarMenu();
+
+int main() {
+    string productos[MAX];
+    string marcas[MAX];
+    int cantidades[MAX];
+    int n = 0;
+    int opcion;
+
+    do {
+        mostrarMenu();
+        opcion = leerEntero("Seleccione una opcion: ", 0, 10);
+
+        switch (opcion) {
+            case 1:
+                registrarProductos(productos, marcas, cantidades, n);
+                break;
+
+            case 2:
+                mostrarProductos(productos, marcas, cantidades, n);
+                break;
+
+            case 3:
+                buscarProductos(productos, marcas, cantidades, n);
+                break;
+
+            case 4:
+                actualizarStock(productos, marcas, cantidades, n);
+                break;
+
+            case 5:
+                registrarVenta(productos, marcas, cantidades, n);
+                break;
+
+            case 6:
+                reponerStock(productos, marcas, cantidades, n);
+                break;
+
+            case 7:
+                mostrarStockBajo(productos, cantidades, n);
+                break;
+
+            case 8:
+                buscarPorMarca(productos, marcas, cantidades, n);
+                break;
+
+            case 9:
+                corregirNombre(productos, marcas, n);
+                break;
+
+            case 10:
+                mostrarResumen(productos, cantidades, n);
+                break;
+
+            case 0:
+                cout << "\nSaliendo del programa...\n";
+                break;
+        }
+
+    } while (opcion != 0);
+
+    return 0;
+}
+
+int leerEntero(string mensaje, int minimo, int maximo) {
+    int numero;
+
+    cout << mensaje;
+    cin >> numero;
+
+    while (cin.fail() || numero < minimo || numero > maximo) {
+        cin.clear();
+        cin.ignore(10000, '\n');
+
+        cout << "Dato invalido. Intente nuevamente: ";
+        cin >> numero;
+    }
+
+    cin.ignore(10000, '\n');
+
+    return numero;
+}
+
+string leerTexto(string mensaje) {
+    string texto;
+
+    cout << mensaje;
+    getline(cin, texto);
+
+    while (texto.empty() || texto.length() < 3) {
+        cout << "Debe ingresar al menos 3 caracteres: ";
+        getline(cin, texto);
+    }
+
+    return texto;
+}
+
+int buscarExacto(string productos[], string marcas[], int n, string nombre, string marca) {
+    for (int i = 0; i < n; i++) {
+        if (productos[i].compare(nombre) == 0 &&
+            marcas[i].compare(marca) == 0) {
+            return i;
+        }
+    }
+
+    return -1;
+}
+
+void registrarProductos(string productos[], string marcas[], int cantidades[], int &n) {
+    if (n == MAX) {
+        cout << "\nEl inventario esta lleno.\n";
+        return;
+    }
+
+    int cantidad = leerEntero("Cuantos productos desea registrar: ", 1, MAX - n);
+
+    for (int i = 0; i < cantidad; i++) {
+        cout << "\nProducto " << i + 1 << endl;
+
+        string nombre = leerTexto("Nombre: ");
+        string marca = leerTexto("Marca: ");
+
+        while (buscarExacto(productos, marcas, n, nombre, marca) != -1) {
+            cout << "Este producto y marca ya existen.\n";
+            nombre = leerTexto("Ingrese otro nombre: ");
+            marca = leerTexto("Ingrese otra marca: ");
+        }
+
+        productos[n] = nombre;
+        marcas[n] = marca;
+        cantidades[n] = leerEntero("Cantidad disponible: ", 0, 1000000);
+
+        n++;
+
+        cout << "Producto registrado correctamente.\n";
+    }
+}
+
+void mostrarProductos(string productos[], string marcas[], int cantidades[], int n) {
+    if (n == 0) {
+        cout << "\nNo hay productos registrados.\n";
+        return;
+    }
+
+    cout << "\n--- LISTA DE PRODUCTOS ---\n";
+
+    for (int i = 0; i < n; i++) {
+        cout << "\nIndice: " << i;
+        cout << "\nProducto: " << productos[i];
+        cout << "\nMarca: " << marcas[i];
+        cout << "\nStock: " << cantidades[i] << endl;
+    }
+}
+
+void buscarProductos(string productos[], string marcas[], int cantidades[], int n) {
+    string palabra = leerTexto("Ingrese el nombre o parte del nombre: ");
+    int encontrados = 0;
+
+    for (int i = 0; i < n; i++) {
+        if (productos[i].find(palabra) != string::npos) {
+            cout << "\nProducto: " << productos[i];
+            cout << "\nMarca: " << marcas[i];
+            cout << "\nStock: " << cantidades[i];
+            cout << "\nIndice: " << i << endl;
+
+            encontrados++;
+        }
+    }
+
+    if (encontrados == 0) {
+        cout << "\nNo se encontraron productos.\n";
+    }
+}
+
+void actualizarStock(string productos[], string marcas[], int cantidades[], int n) {
+    string nombre = leerTexto("Nombre del producto: ");
+    string marca = leerTexto("Marca: ");
+
+    int pos = buscarExacto(productos, marcas, n, nombre, marca);
+
+    if (pos == -1) {
+        cout << "\nProducto no encontrado.\n";
+        return;
+    }
+
+    cout << "Stock anterior: " << cantidades[pos] << endl;
+
+    cantidades[pos] = leerEntero("Nuevo stock: ", 0, 1000000);
+
+    cout << "Nuevo stock: " << cantidades[pos] << endl;
+}
+
+void registrarVenta(string productos[], string marcas[], int cantidades[], int n) {
+    string nombre = leerTexto("Nombre del producto: ");
+    string marca = leerTexto("Marca: ");
+
+    int pos = buscarExacto(productos, marcas, n, nombre, marca);
+
+    if (pos == -1) {
+        cout << "\nProducto no encontrado.\n";
+        return;
+    }
+
+    int unidades = leerEntero("Unidades a vender: ", 1, 1000000);
+
+    if (unidades > cantidades[pos]) {
+        cout << "\nNo hay suficiente stock.\n";
+        return;
+    }
+
+    cantidades[pos] = cantidades[pos] - unidades;
+
+    cout << "Venta realizada correctamente.\n";
+    cout << "Stock restante: " << cantidades[pos] << endl;
+}
+
+void reponerStock(string productos[], string marcas[], int cantidades[], int n) {
+    string nombre = leerTexto("Nombre del producto: ");
+    string marca = leerTexto("Marca: ");
+
+    int pos = buscarExacto(productos, marcas, n, nombre, marca);
+
+    if (pos == -1) {
+        cout << "\nProducto no encontrado.\n";
+        return;
+    }
+
+    int unidades = leerEntero("Unidades a reponer: ", 1, 1000000);
+
+    if (unidades > 1000000 - cantidades[pos]) {
+        cout << "La cantidad supera el limite permitido.\n";
+        return;
+    }
+
+    cout << "Stock anterior: " << cantidades[pos] << endl;
+
+    cantidades[pos] = cantidades[pos] + unidades;
+
+    cout << "Stock recibido: " << unidades << endl;
+    cout << "Stock total: " << cantidades[pos] << endl;
+}
+
+string generarCodigo(string nombre) {
+    if (nombre.length() >= 3) {
+        return nombre.substr(0, 3);
+    }
+
+    return nombre;
+}
+
+void mostrarStockBajo(string productos[], int cantidades[], int n) {
+    int contador = 0;
+
+    cout << "\n--- PRODUCTOS CON STOCK BAJO ---\n";
+
+    for (int i = 0; i < n; i++) {
+        if (cantidades[i] < 5) {
+            cout << "\nProducto: " << productos[i];
+            cout << "\nCodigo: " << generarCodigo(productos[i]);
+            cout << "\nStock: " << cantidades[i] << endl;
+
+            contador++;
+        }
+    }
+
+    cout << "\nTotal de productos con stock bajo: " << contador << endl;
+}
+
+void buscarPorMarca(string productos[], string marcas[], int cantidades[], int n) {
+    string marca = leerTexto("Ingrese la marca que desea buscar: ");
+    int contador = 0;
+
+    for (int i = 0; i < n; i++) {
+        if (marcas[i].compare(marca) == 0) {
+            cout << "\nProducto: " << productos[i];
+            cout << "\nMarca: " << marcas[i];
+            cout << "\nStock: " << cantidades[i] << endl;
+
+            contador++;
+        }
+    }
+
+    if (contador == 0) {
+        cout << "\nNo existen productos de esa marca.\n";
+    } else {
+        cout << "\nProductos encontrados: " << contador << endl;
+    }
+}
+
+void corregirNombre(string productos[], string marcas[], int n) {
+    string nombre = leerTexto("Nombre actual del producto: ");
+    string marca = leerTexto("Marca: ");
+
+    int pos = buscarExacto(productos, marcas, n, nombre, marca);
+
+    if (pos == -1) {
+        cout << "\nProducto no encontrado.\n";
+        return;
+    }
+
+    cout << "\nNombre actual: " << productos[pos];
+
+    cout << "\n\n1. Reemplazar una parte del nombre";
+    cout << "\n2. Agregar prefijo PRO-";
+    cout << "\n3. Quitar prefijo PRO-";
+
+    int opcion = leerEntero("\nSeleccione una opcion: ", 1, 3);
+
+    if (opcion == 1) {
+        string anterior = leerTexto("Texto que desea reemplazar: ");
+        string nuevo = leerTexto("Nuevo texto: ");
+
+        size_t posicion = productos[pos].find(anterior);
+
+        if (posicion != string::npos) {
+            productos[pos].replace(posicion, anterior.length(), nuevo);
+            cout << "Nombre corregido: " << productos[pos] << endl;
+        } else {
+            cout << "No se encontro ese texto.\n";
+        }
+    }
+
+    else if (opcion == 2) {
+        if (productos[pos].find("PRO-") != 0) {
+            productos[pos].insert(0, "PRO-");
+            cout << "Nombre actualizado: " << productos[pos] << endl;
+        } else {
+            cout << "El prefijo ya existe.\n";
+        }
+    }
+
+    else if (opcion == 3) {
+        if (productos[pos].find("PRO-") == 0) {
+            productos[pos].erase(0, 4);
+            cout << "Nombre actualizado: " << productos[pos] << endl;
+        } else {
+            cout << "El producto no tiene ese prefijo.\n";
+        }
+    }
+}
+
+void mostrarResumen(string productos[], int cantidades[], int n) {
+    if (n == 0) {
+        cout << "\nNo hay productos registrados.\n";
+        return;
+    }
+
+    int totalUnidades = 0;
+    int mayor = 0;
+
+    for (int i = 0; i < n; i++) {
+        totalUnidades = totalUnidades + cantidades[i];
+
+        if (cantidades[i] > cantidades[mayor]) {
+            mayor = i;
+        }
+    }
+
+    cout << "\n--- RESUMEN DEL INVENTARIO ---\n";
+    cout << "Productos distintos: " << n << endl;
+    cout << "Total de unidades: " << totalUnidades << endl;
+    cout << "Producto con mayor stock: " << productos[mayor] << endl;
+    cout << "Cantidad disponible: " << cantidades[mayor] << endl;
+}
+
+void mostrarMenu() {
+    cout << "\n========== INVENTARIO ==========\n";
+    cout << "1. Registrar productos\n";
+    cout << "2. Mostrar productos\n";
+    cout << "3. Buscar producto\n";
+    cout << "4. Actualizar stock\n";
+    cout << "5. Registrar venta\n";
+    cout << "6. Reponer stock\n";
+    cout << "7. Mostrar stock bajo\n";
+    cout << "8. Buscar por marca\n";
+    cout << "9. Corregir nombre\n";
+    cout << "10. Mostrar resumen\n";
+    cout << "0. Salir\n";
+    cout << "================================\n";
+}
